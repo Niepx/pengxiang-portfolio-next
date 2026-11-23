@@ -40,3 +40,10 @@
 @media(hover:hover) and (pointer:fine){.contact-final__button.star-border:hover{background:transparent;border-color:transparent;color:#D7E2E9}}
 
 .contact-final__card-loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#aab6bf;font-size:.8rem;letter-spacing:.04em}
+
+/* Mobile: smaller CTA parked above the badge's top-right (drag disabled on touch; see Lanyard.jsx). */
+@media(max-width:700px){
+  .contact-final__copy{position:relative}
+  .contact-final__button{position:absolute;right:0;bottom:-16px;padding:.55rem .95rem;font-size:.62rem;gap:.4rem;letter-spacing:.06em}
+  .contact-final__button svg{width:.8rem;height:.8rem}
+}

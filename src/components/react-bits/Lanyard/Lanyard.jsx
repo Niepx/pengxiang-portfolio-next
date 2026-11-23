@@ -625,14 +625,20 @@ const Lanyard = ({ frontImage, backImage, imageFit = 'cover', cardColor = '#ffff
         sim.twist = sim.turn; sim.twistRaw = sim.turn; render();
       } else body.angular.addScaledVector(up, FLIP_SPIN * direction);
     };
+    // Mobile: dragging the badge competes with vertical page scrolling.
+    // Compact view keeps tap-to-flip but never grabs the card.
+    const compactPointer = () => window.matchMedia?.('(max-width:700px)').matches ?? false;
     const onPointerDown = event => {
       if (!settingsRef.current.interactive || event.button > 0) return;
+      if (event.target?.closest?.('button, a')) return;
       toPointer(event); const hit = pickCard(); if (!hit) return;
-      sim.grab = { local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()), rotation: sim.body.quaternion.clone(), reach: hit.distance, from: hit.point.clone(), target: hit.point.clone() };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
-      canvas.setPointerCapture?.(event.pointerId); setCursor('grabbing');
+      if (!compactPointer()) {
+        sim.grab = { local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()), rotation: sim.body.quaternion.clone(), reach: hit.distance, from: hit.point.clone(), target: hit.point.clone() };
+        canvas.setPointerCapture?.(event.pointerId); setCursor('grabbing');
+      }
       // pan-y remains available on touch; the browser can cancel the grab to scroll.
-      if (event.pointerType !== 'touch') event.preventDefault(); start();
+      if (event.pointerType !== 'touch' && !compactPointer()) event.preventDefault(); start();
     };
     const onPointerMove = event => {
       if (!settingsRef.current.interactive) return;
@@ -645,7 +651,14 @@ const Lanyard = ({ frontImage, backImage, imageFit = 'cover', cardColor = '#ffff
       hovering = !!pickCard(); setCursor(hovering ? 'grab' : '');
     };
     const onPointerUp = event => {
-      if (!sim.grab) return;
+      if (!sim.grab) {
+        // Compact view: no grab was created on mobile; a short tap still flips the card.
+        if (compactPointer() && press && event.type === 'pointerup' && performance.now() - press.time < 450) {
+          flip(press.point); start();
+        }
+        press = null;
+        return;
+      }
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
