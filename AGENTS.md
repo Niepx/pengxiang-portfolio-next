@@ -44,6 +44,7 @@
 | 2026-11-21 | WorkBuddy | `2680e5b` | 手机端 AI ROBOT 项目 Content System 素材随滚动固定显示：手机端把图容器改回 sticky 固定（top:0，22svh），滚动时素材持续可见并随步骤切换；桌面端不受影响 |
 | 2026-11-23 | WorkBuddy | `6af7cb1` | 手机端 Contact 页：工牌禁用拖拽（与上下滑动冲突），保留轻点翻面 + CONTACT ME 按钮翻面；CONTACT ME 按钮缩小并移到工牌右上方。均限 max-width:700px，桌面端完全不变 |
 | 2026-12-01 | WorkBuddy | `efdf3cc` | 替换美食项目「牛肉汤饭」错误视频：原 `beef-soup-rice.mp4` 实为 5.1 秒静态封面图（3.3MB），用用户原片（71 秒 4K）重新转码为桌面 608×1080/1975kbps（18MB）+ 手机 540×960/905kbps（9MB），规格对齐其余三条。代码未改动，仅替换两个 mp4 |
+| 2026-12-01 | Codex | 本提交（fix: preserve beef video Rec.709 colors） | 修复牛肉汤饭转码后整体压暗：从用户 71 秒原片直接缩放 YUV 并保留 Rec.709 色彩与有限范围，替换桌面及手机版 MP4；保留 H.264/AAC 和 faststart；为此视频追加缓存版本号。抽查 5 个时间点对照原片亮度，完整解码验证。回退基点 `673c3c81` |
 
 ## 五、待办 / 遗留
 
